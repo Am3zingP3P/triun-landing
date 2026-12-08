@@ -38,7 +38,8 @@ type Place = { x: number; y: number; w: string };
  *
  * d = desktop (≥1024), t = tablet (640–1023), m = phone (<640).
  * A slot without `t` / `m` is hidden at that size.
- * `caption`: each category is captioned once; duplicates stay silent.
+ * Six cards on desktop: the five work types, plus one silent repeat.
+ * `caption`: each category is captioned once; the repeat stays silent.
  * `band`: on phones, bottom-band cards put the caption above the card.
  */
 export type Slot = {
@@ -78,9 +79,4 @@ export const slots: Slot[] = [
     d: { x: 95, y: 50, w: "clamp(140px, 15vw, 260px)" },
     t: { x: 96, y: 52, w: "19vw" } },
 
-  // small — nearer the headline, like accents
-  { work: "motion", caption: false, rz: 7, depth: 0.4,
-    d: { x: 31, y: 12, w: "clamp(60px, 6vw, 108px)" } },
-  { work: "campaign", caption: false, rz: -5, depth: 0.4,
-    d: { x: 73, y: 71, w: "clamp(60px, 6.5vw, 112px)" } },
 ];

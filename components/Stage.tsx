@@ -1,14 +1,11 @@
 "use client";
 
-import { useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { MotionConfig, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { slots } from "@/content/portfolio";
 import { arm } from "@/lib/playback";
-import FloatingCard from "./FloatingCard";
+import FloatingCard, { CARDS_START } from "./FloatingCard";
 import Hero from "./Hero";
-import IntroController from "./IntroController";
-
-const startNow = () => arm(0);
 
 export default function Stage() {
   const still = !!useReducedMotion();
@@ -22,12 +19,10 @@ export default function Stage() {
     return () => mq.removeEventListener("change", set);
   }, []);
 
-  // Videos start once the iris has opened (or almost at once if it was skipped).
-  // Reduced motion: posters only.
+  // Videos start once the cards have landed. Reduced motion: posters only.
   useEffect(() => {
     if (still) return;
-    const playing = document.documentElement.dataset.intro === "play";
-    arm(playing ? 1700 : 250);
+    arm((CARDS_START + 0.9) * 1000);
   }, [still]);
 
   // The page's single parallax: pointer position → one soft spring.
@@ -59,15 +54,26 @@ export default function Stage() {
     return o;
   }, []);
 
+  // Entrance ripples outward from the headline: nearest cards arrive first.
+  const enter = useMemo(() => {
+    const ranked = slots
+      .map((s, i) => ({ i, d: Math.hypot(s.d.x - 50, (s.d.y - 50) * 0.8) }))
+      .sort((a, b) => a.d - b.d);
+    const o: number[] = [];
+    ranked.forEach((e, rank) => (o[e.i] = rank));
+    return o;
+  }, []);
+
   return (
+    <MotionConfig reducedMotion="user">
     <main className="stage" onPointerMove={onMove} onPointerLeave={onLeave}>
       <section className="wall" aria-label="Work in motion">
         {slots.map((slot, i) => (
-          <FloatingCard key={i} slot={slot} order={order[i]} px={px} py={py} />
+          <FloatingCard key={i} slot={slot} order={order[i]} enter={enter[i]} px={px} py={py} still={still} />
         ))}
       </section>
-      <Hero />
-      <IntroController onDone={startNow} />
+      <Hero still={still} />
     </main>
+    </MotionConfig>
   );
 }

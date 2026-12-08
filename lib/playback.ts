@@ -1,7 +1,7 @@
 /**
  * One place that decides which wall videos play.
  *
- * - Nothing plays until `arm()` is called (after the intro).
+ * - Nothing plays until `arm()` is called (after the entrance).
  * - Only videos in view play, nearest-to-centre first, up to a limit:
  *   8 on fine-pointer devices, 4 on touch. Override with `?maxv=N` to test.
  * - Starts are staggered so decoders don't spin up in the same frame.
