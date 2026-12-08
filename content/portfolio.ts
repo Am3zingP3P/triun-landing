@@ -1,7 +1,7 @@
 /**
  * Portfolio pieces shown on the floating wall.
  *
- * ⚠️ PLACEHOLDERS: the loops in /public/work are abstract motion studies
+ * ⚠️ PLACEHOLDERS (all except Web design): the remaining loops are abstract motion studies
  * generated in the logo's palette, because no portfolio files were supplied.
  * Replace each `src` / `poster` with a real TRIUN MEDIA piece (muted MP4/H.264,
  * 6–12 s seamless loop, ~1.5–2× the card's on-screen width, no audio track)
@@ -19,7 +19,10 @@ export type Work = {
 };
 
 export const works = {
-  web: { id: "web", label: "Web design", src: "/work/web.mp4", poster: "/work/web.jpg", aspect: 16 / 10, placeholder: true },
+  // Real work: Natursense (natursense.rs) and Flex-ROTOR (flex-rotor.rs), captured
+  // frame by frame from the sites themselves — see README "Web design loops".
+  web: { id: "web", label: "Web design", src: "/work/web-natursense.mp4", poster: "/work/web-natursense.jpg", aspect: 16 / 10, placeholder: false },
+  web2: { id: "web2", label: "Web design", src: "/work/web-flexrotor.mp4", poster: "/work/web-flexrotor.jpg", aspect: 16 / 10, placeholder: false },
   campaign: { id: "campaign", label: "Campaigns", src: "/work/campaign.mp4", poster: "/work/campaign.jpg", aspect: 4 / 5, placeholder: true },
   film: { id: "film", label: "Video production", src: "/work/film.mp4", poster: "/work/film.jpg", aspect: 16 / 9, placeholder: true },
   social: { id: "social", label: "Social content", src: "/work/social.mp4", poster: "/work/social.jpg", aspect: 9 / 16, placeholder: true },
@@ -75,7 +78,7 @@ export const slots: Slot[] = [
     d: { x: 13, y: 84, w: "clamp(120px, 12vw, 210px)" },
     t: { x: 14, y: 88, w: "19vw" },
     m: { x: 16, y: 94, w: "29vw", band: "bottom" } },
-  { work: "web", caption: false, rz: 2, depth: 0.75,
+  { work: "web2", caption: false, rz: 2, depth: 0.75,
     d: { x: 95, y: 50, w: "clamp(140px, 15vw, 260px)" },
     t: { x: 96, y: 52, w: "19vw" } },
 
