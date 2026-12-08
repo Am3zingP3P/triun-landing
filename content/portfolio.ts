@@ -1,15 +1,15 @@
 /**
- * Portfolio pieces shown in the floating showcase.
+ * Portfolio pieces shown on the floating wall.
  *
- * ⚠️ PLACEHOLDERS: the six loops in /public/work are abstract motion studies
+ * ⚠️ PLACEHOLDERS: the loops in /public/work are abstract motion studies
  * generated in the logo's palette, because no portfolio files were supplied.
  * Replace each `src` / `poster` with a real TRIUN MEDIA piece (muted MP4/H.264,
- * ~6–12 s seamless loop, 480–720 px on the long side, < 1.5 MB) and set
- * `placeholder: false`.
+ * 6–12 s seamless loop, ~1.5–2× the card's on-screen width, no audio track)
+ * and set `placeholder: false`. See README for the ffmpeg recipe.
  */
 export type Work = {
   id: string;
-  /** Short caption under the card, sentence case. */
+  /** Caption under the card, sentence case. */
   label: string;
   src: string;
   poster: string;
@@ -18,45 +18,69 @@ export type Work = {
   placeholder: boolean;
 };
 
-export const works: Record<string, Work> = {
+export const works = {
   web: { id: "web", label: "Web design", src: "/work/web.mp4", poster: "/work/web.jpg", aspect: 16 / 10, placeholder: true },
-  brand: { id: "brand", label: "Brand identity", src: "/work/brand.mp4", poster: "/work/brand.jpg", aspect: 1, placeholder: true },
   campaign: { id: "campaign", label: "Campaigns", src: "/work/campaign.mp4", poster: "/work/campaign.jpg", aspect: 4 / 5, placeholder: true },
   film: { id: "film", label: "Video production", src: "/work/film.mp4", poster: "/work/film.jpg", aspect: 16 / 9, placeholder: true },
   social: { id: "social", label: "Social content", src: "/work/social.mp4", poster: "/work/social.jpg", aspect: 9 / 16, placeholder: true },
   motion: { id: "motion", label: "Motion design", src: "/work/motion.mp4", poster: "/work/motion.jpg", aspect: 4 / 5, placeholder: true },
-};
+} satisfies Record<string, Work>;
+
+export type WorkId = keyof typeof works;
+
+/** x / y: card centre in % of the stage. w: card width. */
+type Place = { x: number; y: number; w: string };
 
 /**
- * Where each card sits. x / y are the card centre as % of the stage.
- * w is the card width (any CSS length). `ry` turns the card toward the
- * centre (the curved-wall feel), `rz` is the tilt, `depth` drives parallax
- * and entrance order. `m` = mobile placement; omit it to hide on phones.
+ * The wall. Rotation is NOT set per card: it is derived in CSS from each
+ * card's position, so every card faces the same viewpoint (one curved wall).
+ * `rz` adds a little hand-placed tilt. `depth` scales pointer parallax.
+ *
+ * d = desktop (≥1024), t = tablet (640–1023), m = phone (<640).
+ * A slot without `t` / `m` is hidden at that size.
+ * `caption`: each category is captioned once; duplicates stay silent.
+ * `band`: on phones, bottom-band cards put the caption above the card.
  */
 export type Slot = {
-  work: keyof typeof works;
-  x: number; y: number; w: string;
-  ry: number; rz: number; depth: number;
-  m?: { x: number; y: number; w: string; ry: number; rz: number };
-  t?: { x: number; y: number; w: string };
+  work: WorkId;
+  caption: boolean;
+  rz: number;
+  depth: number;
+  d: Place;
+  t?: Place;
+  m?: Place & { band: "top" | "bottom" };
 };
 
 export const slots: Slot[] = [
-  { work: "web", x: 11, y: 13, w: "clamp(180px, 19vw, 340px)", ry: 26, rz: -7, depth: 1,
-    m: { x: 10, y: 9, w: "44vw", ry: 22, rz: -8 }, t: { x: 12, y: 12, w: "26vw" } },
-  { work: "brand", x: 25, y: 22, w: "clamp(84px, 7.5vw, 132px)", ry: 14, rz: 5, depth: 0.45,
-    t: { x: 30, y: 20, w: "11vw" } },
-  { work: "social", x: 5, y: 50, w: "clamp(110px, 10vw, 170px)", ry: 34, rz: 4, depth: 0.8,
-    t: { x: 5, y: 50, w: "14vw" } },
-  { work: "film", x: 16, y: 85, w: "clamp(200px, 21vw, 360px)", ry: 22, rz: -9, depth: 1.2,
-    m: { x: 12, y: 91, w: "48vw", ry: 18, rz: -9 }, t: { x: 15, y: 86, w: "30vw" } },
-  { work: "campaign", x: 90, y: 13, w: "clamp(150px, 15vw, 260px)", ry: -28, rz: 7, depth: 1.1,
-    m: { x: 90, y: 10, w: "34vw", ry: -22, rz: 8 }, t: { x: 88, y: 14, w: "21vw" } },
-  { work: "motion", x: 77, y: 27, w: "clamp(72px, 6.5vw, 116px)", ry: -12, rz: -5, depth: 0.4 },
-  { work: "web", x: 95, y: 55, w: "clamp(170px, 17vw, 300px)", ry: -36, rz: -4, depth: 0.9,
-    t: { x: 94, y: 54, w: "22vw" } },
-  { work: "brand", x: 78, y: 82, w: "clamp(120px, 12vw, 210px)", ry: -20, rz: 9, depth: 1,
-    m: { x: 90, y: 92, w: "36vw", ry: -18, rz: 9 }, t: { x: 82, y: 86, w: "18vw" } },
-  { work: "motion", x: 50, y: 101, w: "clamp(90px, 8vw, 140px)", ry: 0, rz: 2, depth: 0.6,
-    m: { x: 50, y: 103, w: "24vw", ry: 0, rz: 3 } },
+  // large — outer corners, bleeding off the edge
+  { work: "web", caption: true, rz: -4, depth: 1,
+    d: { x: 12, y: 15, w: "clamp(200px, 21vw, 380px)" },
+    t: { x: 13, y: 12, w: "32vw" } },
+  { work: "film", caption: true, rz: 3, depth: 1,
+    d: { x: 86, y: 86, w: "clamp(200px, 21vw, 380px)" },
+    t: { x: 85, y: 88, w: "34vw" },
+    m: { x: 24, y: 10, w: "56vw", band: "top" } },
+
+  // medium
+  { work: "campaign", caption: true, rz: 5, depth: 0.75,
+    d: { x: 89, y: 16, w: "clamp(130px, 13.5vw, 240px)" },
+    t: { x: 88, y: 13, w: "19vw" },
+    m: { x: 82, y: 95, w: "36vw", band: "bottom" } },
+  { work: "social", caption: true, rz: -3, depth: 0.75,
+    d: { x: 4, y: 52, w: "clamp(96px, 9.5vw, 170px)" },
+    t: { x: 5, y: 52, w: "12vw" },
+    m: { x: 84, y: 12, w: "24vw", band: "top" } },
+  { work: "motion", caption: true, rz: -6, depth: 0.75,
+    d: { x: 13, y: 84, w: "clamp(120px, 12vw, 210px)" },
+    t: { x: 14, y: 88, w: "19vw" },
+    m: { x: 16, y: 94, w: "29vw", band: "bottom" } },
+  { work: "web", caption: false, rz: 2, depth: 0.75,
+    d: { x: 95, y: 50, w: "clamp(140px, 15vw, 260px)" },
+    t: { x: 96, y: 52, w: "19vw" } },
+
+  // small — nearer the headline, like accents
+  { work: "motion", caption: false, rz: 7, depth: 0.4,
+    d: { x: 31, y: 12, w: "clamp(60px, 6vw, 108px)" } },
+  { work: "campaign", caption: false, rz: -5, depth: 0.4,
+    d: { x: 73, y: 71, w: "clamp(60px, 6.5vw, 112px)" } },
 ];

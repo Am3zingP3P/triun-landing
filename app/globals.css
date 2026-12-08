@@ -1,22 +1,22 @@
 /*
   TRIUN MEDIA — launch page
-  VOICE   quiet, exact, a little cinematic. The work talks; the page holds its breath.
-  IDEA    a camera aperture in a dark room: the mark opens, light catches metal,
-          and finished pieces hang on a curved wall around the announcement.
-  COLOUR  true black, brushed silver and the single warm light from the logo. No other hue.
-  TYPE    Archivo variable throughout; its width axis is the voice:
-          expanded caps for the announcement and wordmark, normal width for reading.
+  VOICE   quiet, exact. The work talks; the page holds its breath.
+  IDEA    a camera aperture: the shutter opens once, and finished pieces hang
+          on one curved wall around the announcement.
+  COLOUR  true black and the logo's own brushed silver. No accent hue, no glow,
+          no gradients on type — the only warm light lives inside the logo.
+  TYPE    Archivo variable; its width axis is the voice: expanded caps for the
+          announcement and wordmark, normal width for reading.
+  MOTION  one orchestrated moment (the shutter), then stillness. Movement on
+          the page comes from the work itself; the only extra is pointer parallax.
 */
 
 :root {
-  --void: #000000;
-  --silver: #dcdfe2;
-  --steel: #9aa0a8;
-  --mist: #8a9097;
-  --warm: #f3d2a2;
-  --ember: #b9895a;
-  --edge: rgba(220, 223, 226, 0.14);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --void: #000;
+  --ink: #eceef0;
+  --metal: #d9dcdf;
+  --mist: #8e939a;
+  --ease: cubic-bezier(0.2, 0.75, 0.15, 1);
   color-scheme: dark;
 }
 
@@ -30,7 +30,7 @@
 html,
 body {
   background: var(--void);
-  color: var(--silver);
+  color: var(--ink);
 }
 
 body {
@@ -39,13 +39,47 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
 
 ::selection {
-  background: rgba(243, 210, 162, 0.28);
-  color: #fff;
+  background: var(--metal);
+  color: #000;
+}
+
+/* ---------- shutter intro ---------- */
+
+#intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+html[data-intro="play"] #intro {
+  display: block;
+  animation: intro-out 0.3s linear 1.45s forwards;
+}
+
+#intro .iris {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  animation: iris-out 0.75s cubic-bezier(0.6, 0, 0.4, 1) 1s forwards;
+}
+
+@keyframes iris-out {
+  to {
+    transform: scale(4.2);
+  }
+}
+
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 /* ---------- stage ---------- */
@@ -61,79 +95,44 @@ body {
   isolation: isolate;
 }
 
-.atmos {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse 34% 30% at 50% 40%, rgba(243, 210, 162, 0.06), transparent 70%),
-    radial-gradient(ellipse 70% 60% at 50% 50%, rgba(154, 160, 168, 0.022), transparent 75%);
-}
-
-.grain {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* ---------- floating wall ---------- */
-
+/* One perspective for the whole wall, so every card shares a vanishing point. */
 .wall {
+  --maxY: 22deg;
+  --maxX: 6deg;
   position: absolute;
   inset: 0;
+  perspective: 1700px;
+  perspective-origin: 50% 50%;
   pointer-events: none;
 }
 
 .slot {
+  --cx: var(--dx);
+  --cy: var(--dy);
+  --cw: var(--dw);
   position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w);
+  left: calc(var(--cx) * 1%);
+  top: calc(var(--cy) * 1%);
+  width: var(--cw);
   translate: -50% -50%;
-  perspective: 1100px;
-  pointer-events: auto;
-}
-
-.slot-parallax,
-.slot-enter,
-.slot-float {
-  will-change: transform;
-}
-
-.tilt {
-  transform: rotateY(var(--ry)) rotateZ(var(--rz));
-  transform-style: preserve-3d;
+  /* Facing the centre: rotation follows position, so the wall reads as one curve. */
+  transform:
+    rotateY(calc((50 - var(--cx)) / 50 * var(--maxY)))
+    rotateX(calc((var(--cy) - 50) / 50 * var(--maxX)))
+    rotateZ(var(--rz));
 }
 
 .card {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .frame {
-  position: relative;
   aspect-ratio: var(--ar);
   overflow: hidden;
-  border-radius: clamp(6px, 0.7vw, 12px);
-  background: #0b0c0e;
-  box-shadow:
-    0 40px 80px -30px rgba(0, 0, 0, 0.95),
-    0 0 0 1px rgba(220, 223, 226, 0.09);
-  transition: box-shadow 0.6s var(--ease);
-}
-
-/* lit top edge, like the bevel on the mark */
-.frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 22%);
-  mix-blend-mode: screen;
+  border-radius: 6px;
+  background: #121314;
 }
 
 .frame video {
@@ -144,34 +143,12 @@ body {
 }
 
 .card figcaption {
-  margin-top: 0.75em;
   font-size: 13px;
   line-height: 1.2;
   font-stretch: 112%;
-  font-weight: 450;
-  letter-spacing: 0.01em;
   color: var(--mist);
-  white-space: nowrap;
-  transition: color 0.5s var(--ease);
-}
-
-/* captions sit on the side facing the headline */
-.slot[data-side="l"] figcaption {
-  text-align: right;
-}
-.slot[data-side="c"] figcaption {
   text-align: center;
-}
-
-.card:hover .frame {
-  box-shadow:
-    0 50px 90px -30px rgba(0, 0, 0, 0.95),
-    0 0 0 1px rgba(243, 210, 162, 0.4),
-    0 0 40px -6px rgba(243, 210, 162, 0.18);
-}
-
-.card:hover figcaption {
-  color: var(--silver);
+  white-space: nowrap;
 }
 
 /* ---------- hero ---------- */
@@ -182,34 +159,28 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
-  padding: 0 20px;
   width: min(100%, 920px);
+  padding: 0 20px;
+  text-align: center;
 }
 
 .mark {
-  width: clamp(72px, min(7.6vw, 12vh), 116px);
-  filter: drop-shadow(0 0 28px rgba(243, 210, 162, 0.16));
-}
-
-.mark img {
   display: block;
-  width: 100%;
+  width: clamp(64px, min(6.6vw, 10.5vh), 104px);
   height: auto;
 }
 
 .wordmark {
-  margin-top: clamp(14px, 2.2vh, 22px);
+  margin-top: clamp(12px, 2vh, 20px);
+  padding-left: 0.46em; /* optical centring of tracked text */
   font-size: 13px;
   font-weight: 600;
   font-stretch: 125%;
   letter-spacing: 0.46em;
-  padding-left: 0.46em; /* optical centring of tracked text */
-  color: var(--silver);
 }
 
 .headline {
-  margin-top: clamp(22px, 4.4vh, 46px);
+  margin-top: clamp(22px, 4.4vh, 44px);
   font-size: clamp(40px, min(6.4vw, 10vh), 104px);
   font-weight: 300;
   font-stretch: 125%;
@@ -218,39 +189,8 @@ body {
   text-transform: uppercase;
 }
 
-.headline .line {
+.headline span {
   display: block;
-  overflow: hidden;
-  padding: 0.04em 0.06em 0.06em;
-}
-
-/* brushed metal, with one warm glint travelling across it */
-.headline .line > span {
-  display: inline-block;
-  color: transparent;
-  background-image:
-    linear-gradient(100deg, transparent 44%, rgba(255, 228, 186, 0.95) 50%, transparent 56%),
-    linear-gradient(180deg, #ffffff 0%, #e6e8eb 42%, #9ea4ac 100%);
-  background-size: 300% 100%, 100% 100%;
-  background-position: 85% 0, 0 0;
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: glint 11s var(--ease) 2.3s infinite;
-}
-
-.headline .line:nth-child(2) > span {
-  animation-delay: 2.45s;
-}
-
-@keyframes glint {
-  0% {
-    background-position: 85% 0, 0 0;
-  }
-  22%,
-  100% {
-    background-position: 15% 0, 0 0;
-  }
 }
 
 .lede {
@@ -262,66 +202,89 @@ body {
   text-wrap: balance;
 }
 
+/* Instagram: a solid silver pill — the logo's metal, opaque, no glow.
+   Hover / focus rolls the label to say what the click does. */
 .ig {
-  margin-top: clamp(22px, 4vh, 38px);
+  margin-top: clamp(22px, 4vh, 36px);
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 7px 22px 7px 7px;
+  gap: 10px;
+  height: 48px;
+  padding: 0 24px 0 18px;
   border-radius: 999px;
-  border: 1px solid var(--edge);
-  background: rgba(255, 255, 255, 0.025);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  color: var(--silver);
+  background: var(--metal);
+  color: #000;
   text-decoration: none;
   font-size: 15px;
-  font-weight: 500;
-  font-stretch: 112%;
-  letter-spacing: 0.01em;
+  font-weight: 560;
+  font-stretch: 108%;
   transition:
-    border-color 0.5s var(--ease),
-    background-color 0.5s var(--ease),
-    color 0.5s var(--ease);
+    background-color 0.2s var(--ease),
+    transform 0.12s var(--ease);
 }
 
-.ig-coin {
+.ig svg {
+  flex: none;
+}
+
+.ig-roll {
   display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  color: #140f0a;
-  background:
-    radial-gradient(circle at 32% 28%, #fff3df 0%, var(--warm) 34%, var(--ember) 78%, #6d5338 100%);
-  box-shadow: 0 0 18px -4px rgba(243, 210, 162, 0.45);
-  transition: box-shadow 0.5s var(--ease), transform 0.5s var(--ease);
+  justify-items: start;
+  overflow: hidden;
+  line-height: 1.3;
 }
 
-.ig:hover {
-  border-color: rgba(243, 210, 162, 0.45);
-  background-color: rgba(243, 210, 162, 0.06);
-  color: #fff;
+.ig-a,
+.ig-b {
+  grid-area: 1 / 1;
+  transition: transform 0.34s var(--ease);
 }
 
-.ig:hover .ig-coin {
-  box-shadow: 0 0 26px -2px rgba(243, 210, 162, 0.7);
-  transform: rotate(-8deg);
+.ig-b {
+  transform: translateY(110%);
 }
 
 .ig:focus-visible {
-  outline: 2px solid var(--warm);
+  outline: 2px solid var(--metal);
   outline-offset: 4px;
+}
+
+.ig:active {
+  transform: scale(0.97);
+}
+
+.ig:focus-visible {
+  background: #fff;
+}
+.ig:focus-visible .ig-a {
+  transform: translateY(-110%);
+}
+.ig:focus-visible .ig-b {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ig:hover {
+    background: #fff;
+  }
+  .ig:hover .ig-a {
+    transform: translateY(-110%);
+  }
+  .ig:hover .ig-b {
+    transform: none;
+  }
 }
 
 /* ---------- tablet ---------- */
 
 @media (min-width: 640px) and (max-width: 1023px) {
+  .wall {
+    --maxY: 24deg;
+  }
   .slot {
-    left: var(--tx);
-    top: var(--ty);
-    width: var(--tw);
+    --cx: var(--tx);
+    --cy: var(--ty);
+    --cw: var(--tw);
   }
   .slot[data-t="0"] {
     display: none;
@@ -335,25 +298,31 @@ body {
 
 @media (max-width: 639px) {
   .stage {
-    height: max(100svh, 640px);
+    height: max(100svh, 680px);
+  }
+  .wall {
+    --maxY: 22deg;
+    --maxX: 9deg;
+    perspective: 1000px;
   }
   .slot {
-    left: var(--mx);
-    top: var(--my);
-    width: var(--mw);
-    perspective: 700px;
+    --cx: var(--mx);
+    --cy: var(--my);
+    --cw: var(--mw);
   }
   .slot[data-m="0"] {
     display: none;
   }
-  .tilt {
-    transform: rotateY(var(--mry)) rotateZ(var(--mrz));
+  /* bottom-band captions sit above their card, inside the screen */
+  /* bottom band bleeds off the screen: no captions there on phones */
+  .slot[data-band="bottom"] figcaption {
+    display: none;
+  }
+  .card {
+    gap: 8px;
   }
   .card figcaption {
     font-size: 12px;
-  }
-  .hero {
-    padding: 0 18px;
   }
   .headline {
     font-size: clamp(34px, 12.2vw, 58px);
@@ -364,7 +333,7 @@ body {
   }
 }
 
-/* ---------- short landscape (phones on their side) ---------- */
+/* ---------- phone on its side ---------- */
 
 @media (orientation: landscape) and (max-height: 520px) {
   .stage {
@@ -373,12 +342,11 @@ body {
   .slot,
   .slot[data-t="0"] {
     display: block;
-    left: var(--x);
-    top: var(--y);
-    width: calc(var(--w) * 0.56);
+    --cx: var(--dx);
+    --cy: var(--dy);
+    --cw: calc(var(--dw) * 0.56);
   }
-  .slot[data-m="0"],
-  .slot[data-side="c"] {
+  .slot[data-m="0"] {
     display: none;
   }
   .card figcaption {
@@ -398,8 +366,8 @@ body {
   }
   .lede {
     margin-top: 10px;
-    font-size: 14px;
     max-width: 44ch;
+    font-size: 14px;
   }
   .ig {
     margin-top: 14px;
@@ -409,13 +377,17 @@ body {
 /* ---------- reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .headline .line > span {
-    animation: none;
-  }
   .ig,
-  .ig-coin,
-  .frame,
-  .card figcaption {
+  .ig-a,
+  .ig-b {
     transition: none;
+  }
+  .ig:hover .ig-a,
+  .ig:focus-visible .ig-a {
+    transform: none;
+  }
+  .ig:hover .ig-b,
+  .ig:focus-visible .ig-b {
+    transform: translateY(110%);
   }
 }

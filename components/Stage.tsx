@@ -1,10 +1,14 @@
 "use client";
 
-import { MotionConfig, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { slots } from "@/content/portfolio";
+import { arm } from "@/lib/playback";
 import FloatingCard from "./FloatingCard";
 import Hero from "./Hero";
+import IntroController from "./IntroController";
+
+const startNow = () => arm(0);
 
 export default function Stage() {
   const still = !!useReducedMotion();
@@ -18,11 +22,19 @@ export default function Stage() {
     return () => mq.removeEventListener("change", set);
   }, []);
 
-  // Pointer position normalised to -1…1, eased with a soft spring.
+  // Videos start once the iris has opened (or almost at once if it was skipped).
+  // Reduced motion: posters only.
+  useEffect(() => {
+    if (still) return;
+    const playing = document.documentElement.dataset.intro === "play";
+    arm(playing ? 1700 : 250);
+  }, [still]);
+
+  // The page's single parallax: pointer position → one soft spring.
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const px = useSpring(rawX, { stiffness: 38, damping: 16, mass: 0.7 });
-  const py = useSpring(rawY, { stiffness: 38, damping: 16, mass: 0.7 });
+  const px = useSpring(rawX, { stiffness: 60, damping: 20, mass: 0.6 });
+  const py = useSpring(rawY, { stiffness: 60, damping: 20, mass: 0.6 });
 
   const onMove = useCallback(
     (e: React.PointerEvent) => {
@@ -37,27 +49,25 @@ export default function Stage() {
     rawY.set(0);
   }, [rawX, rawY]);
 
-  // Entrance ripples outward from the headline: nearest cards arrive first.
+  // Playback priority: big cards first, then nearest to the centre.
   const order = useMemo(() => {
-    const dist = slots.map((s, i) => ({ i, d: Math.hypot(s.x - 50, (s.y - 50) * 0.8) }));
-    dist.sort((a, b) => a.d - b.d);
+    const ranked = slots
+      .map((s, i) => ({ i, k: -s.depth * 100 + Math.hypot(s.d.x - 50, s.d.y - 50) }))
+      .sort((a, b) => a.k - b.k);
     const o: number[] = [];
-    dist.forEach((e, rank) => (o[e.i] = rank));
+    ranked.forEach((e, rank) => (o[e.i] = rank));
     return o;
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <main className="stage" onPointerMove={onMove} onPointerLeave={onLeave}>
-        <div className="atmos" aria-hidden="true" />
-        <section className="wall" aria-label="Work in motion">
-          {slots.map((slot, i) => (
-            <FloatingCard key={i} slot={slot} index={i} order={order[i]} px={px} py={py} still={still} />
-          ))}
-        </section>
-        <Hero still={still} />
-        <div className="grain" aria-hidden="true" />
-      </main>
-    </MotionConfig>
+    <main className="stage" onPointerMove={onMove} onPointerLeave={onLeave}>
+      <section className="wall" aria-label="Work in motion">
+        {slots.map((slot, i) => (
+          <FloatingCard key={i} slot={slot} order={order[i]} px={px} py={py} />
+        ))}
+      </section>
+      <Hero />
+      <IntroController onDone={startNow} />
+    </main>
   );
 }
