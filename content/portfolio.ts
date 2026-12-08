@@ -1,7 +1,7 @@
 /**
  * Portfolio pieces shown on the floating wall.
  *
- * ⚠️ PLACEHOLDERS (all except Web design): the remaining loops are abstract motion studies
+ * ⚠️ PLACEHOLDER (Video production only): its loop is an abstract motion study
  * generated in the logo's palette, because no portfolio files were supplied.
  * Replace each `src` / `poster` with a real TRIUN MEDIA piece (muted MP4/H.264,
  * 6–12 s seamless loop, ~1.5–2× the card's on-screen width, no audio track)
@@ -23,10 +23,13 @@ export const works = {
   // frame by frame from the sites themselves — see README "Web design loops".
   web: { id: "web", label: "Web design", src: "/work/web-natursense.mp4", poster: "/work/web-natursense.jpg", aspect: 16 / 10, placeholder: false },
   web2: { id: "web2", label: "Web design", src: "/work/web-flexrotor.mp4", poster: "/work/web-flexrotor.jpg", aspect: 16 / 10, placeholder: false },
-  campaign: { id: "campaign", label: "Campaigns", src: "/work/campaign.mp4", poster: "/work/campaign.jpg", aspect: 4 / 5, placeholder: true },
+  // Natursense "Nagradna igra" giveaway reel: title, gift packs, the prize set
+  campaign: { id: "campaign", label: "Campaigns", src: "/work/campaign-natursense.mp4", poster: "/work/campaign-natursense.jpg", aspect: 4 / 5, placeholder: false },
   film: { id: "film", label: "Video production", src: "/work/film.mp4", poster: "/work/film.jpg", aspect: 16 / 9, placeholder: true },
-  social: { id: "social", label: "Social content", src: "/work/social.mp4", poster: "/work/social.jpg", aspect: 9 / 16, placeholder: true },
-  motion: { id: "motion", label: "Motion design", src: "/work/motion.mp4", poster: "/work/motion.jpg", aspect: 4 / 5, placeholder: true },
+  // Flex-ROTOR shop reel: Lali at the desk, then the website walkthrough animation
+  social: { id: "social", label: "Social content", src: "/work/social-flexrotor.mp4", poster: "/work/social-flexrotor.jpg", aspect: 9 / 16, placeholder: false },
+  // Z CUTS: end of the mini-game boss fight, then the merch drop
+  motion: { id: "motion", label: "Motion design", src: "/work/motion-zcuts.mp4", poster: "/work/motion-zcuts.jpg", aspect: 3 / 4, placeholder: false },
 } satisfies Record<string, Work>;
 
 export type WorkId = keyof typeof works;
