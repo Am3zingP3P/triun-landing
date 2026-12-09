@@ -272,7 +272,21 @@ body {
 
 /* ---------- phone ---------- */
 
+/*
+  PHONE CLEAR-ZONE RULE (phones only, < 640 px wide)
+  1. Cards are drawn at --m-scale (88%) of their base phone size.
+  2. Every card and caption keeps at least 44 px from the mark, wordmark,
+     headline, text and Instagram button — the hero is never crowded.
+  3. The two bands hug the screen edges: top-band cards bleed off the top,
+     bottom-band cards off the bottom; --band-push moves them further out
+     on shorter screens instead of shrinking them more.
+  Checked with tools/qa-phone-gap.py on 360–430 px wide phones (all >= 44 px).
+*/
 @media (max-width: 639px) {
+  :root {
+    --m-scale: 0.88;
+    --band-push: 0px;
+  }
   .stage {
     height: max(100svh, 680px);
   }
@@ -284,12 +298,17 @@ body {
   .slot {
     --cx: var(--mx);
     --cy: var(--my);
-    --cw: var(--mw);
+    --cw: calc(var(--mw) * var(--m-scale));
+  }
+  .slot[data-band="top"] {
+    translate: -50% calc(-50% - var(--band-push));
+  }
+  .slot[data-band="bottom"] {
+    translate: -50% calc(-50% + var(--band-push));
   }
   .slot[data-m="0"] {
     display: none;
   }
-  /* bottom-band captions sit above their card, inside the screen */
   /* bottom band bleeds off the screen: no captions there on phones */
   .slot[data-band="bottom"] figcaption {
     display: none;
@@ -309,14 +328,19 @@ body {
   }
 }
 
+/* ---------- mid-height phones (< 800 px tall): bands pushed further out ---------- */
+
+@media (max-width: 639px) and (max-height: 800px) {
+  :root {
+    --band-push: 4svh;
+  }
+}
+
 /* ---------- short phones (iPhone SE class): tighter hero, bands pushed to the edges ---------- */
 
 @media (max-width: 639px) and (max-height: 700px) {
-  .slot[data-band="top"] {
-    translate: -50% calc(-50% - 2.5svh);
-  }
-  .slot[data-band="bottom"] {
-    translate: -50% calc(-50% + 3svh);
+  :root {
+    --band-push: 2.8svh;
   }
   .mark {
     width: 56px;
