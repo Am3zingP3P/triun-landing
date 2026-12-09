@@ -57,7 +57,7 @@ export default function FloatingCard({ slot, order, enter, px, py, still }: Prop
       >
         <motion.figure className="card" style={{ x, y }}>
           <div className="frame">
-            <WorkVideo work={work} order={order} />
+            <WorkVideo work={work} order={order} lazyPoster={!slot.m} />
           </div>
           {slot.caption && <figcaption>{work.label}</figcaption>}
         </motion.figure>

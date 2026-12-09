@@ -309,6 +309,34 @@ body {
   }
 }
 
+/* ---------- short phones (iPhone SE class): tighter hero, bands pushed to the edges ---------- */
+
+@media (max-width: 639px) and (max-height: 700px) {
+  .slot[data-band="top"] {
+    translate: -50% calc(-50% - 2.5svh);
+  }
+  .slot[data-band="bottom"] {
+    translate: -50% calc(-50% + 3svh);
+  }
+  .mark {
+    width: 56px;
+  }
+  .wordmark {
+    margin-top: 10px;
+  }
+  .headline {
+    margin-top: 16px;
+    font-size: clamp(30px, 10.6vw, 46px);
+  }
+  .lede {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .ig {
+    margin-top: 18px;
+  }
+}
+
 /* ---------- phone on its side ---------- */
 
 @media (orientation: landscape) and (max-height: 520px) {
