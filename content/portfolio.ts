@@ -43,6 +43,8 @@ type Place = { x: number; y: number; w: string };
  * `rz` adds a little hand-placed tilt. `depth` scales pointer parallax.
  *
  * d = desktop (≥1024), t = tablet (640–1023), m = phone (<640).
+ * Desktop widths are capped by viewport height too (min(vw, vh)), so short,
+ * wide laptop screens don't stack cards into each other.
  * A slot without `t` / `m` is hidden at that size.
  * Six cards on desktop: the five work types, plus one silent repeat.
  * `caption`: each category is captioned once; the repeat stays silent.
@@ -61,28 +63,28 @@ export type Slot = {
 export const slots: Slot[] = [
   // large — outer corners, bleeding off the edge
   { work: "web", caption: true, rz: -4, depth: 1,
-    d: { x: 12, y: 15, w: "clamp(200px, 21vw, 380px)" },
+    d: { x: 12, y: 15, w: "clamp(180px, min(21vw, 36vh), 380px)" },
     t: { x: 13, y: 12, w: "32vw" } },
   { work: "film", caption: true, rz: 3, depth: 1,
-    d: { x: 86, y: 86, w: "clamp(200px, 21vw, 380px)" },
+    d: { x: 86, y: 86, w: "clamp(180px, min(21vw, 36vh), 380px)" },
     t: { x: 85, y: 88, w: "34vw" },
     m: { x: 24, y: 10, w: "56vw", band: "top" } },
 
   // medium
   { work: "campaign", caption: true, rz: 5, depth: 0.75,
-    d: { x: 89, y: 16, w: "clamp(130px, 13.5vw, 240px)" },
+    d: { x: 89, y: 16, w: "clamp(120px, min(13.5vw, 24vh), 240px)" },
     t: { x: 88, y: 13, w: "19vw" },
     m: { x: 82, y: 95, w: "36vw", band: "bottom" } },
   { work: "social", caption: true, rz: -3, depth: 0.75,
-    d: { x: 4, y: 52, w: "clamp(96px, 9.5vw, 170px)" },
+    d: { x: 4, y: 48, w: "clamp(84px, min(9vw, 15.5vh), 165px)" },
     t: { x: 5, y: 52, w: "12vw" },
     m: { x: 84, y: 12, w: "24vw", band: "top" } },
   { work: "motion", caption: true, rz: -6, depth: 0.75,
-    d: { x: 13, y: 84, w: "clamp(120px, 12vw, 210px)" },
+    d: { x: 15, y: 83, w: "clamp(100px, min(10.5vw, 19vh), 190px)" },
     t: { x: 14, y: 88, w: "19vw" },
     m: { x: 16, y: 94, w: "29vw", band: "bottom" } },
   { work: "web2", caption: false, rz: 2, depth: 0.75,
-    d: { x: 95, y: 50, w: "clamp(140px, 15vw, 260px)" },
+    d: { x: 95, y: 50, w: "clamp(130px, min(15vw, 26vh), 260px)" },
     t: { x: 96, y: 52, w: "19vw" } },
 
 ];
