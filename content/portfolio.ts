@@ -1,11 +1,10 @@
 /**
  * Portfolio pieces shown on the floating wall.
  *
- * ⚠️ PLACEHOLDER (Video production only): its loop is an abstract motion study
- * generated in the logo's palette, because no portfolio files were supplied.
- * Replace each `src` / `poster` with a real TRIUN MEDIA piece (muted MP4/H.264,
- * 6–12 s seamless loop, ~1.5–2× the card's on-screen width, no audio track)
- * and set `placeholder: false`. See README for the ffmpeg recipe.
+ * Every card plays real TRIUN MEDIA work as a silent, seamless loop.
+ * To swap a piece: muted MP4/H.264, 6–12 s, ~1.5–2× the card's on-screen width,
+ * no audio track, poster = first frame. Recipes: tools/web-loops, tools/reels,
+ * tools/video-production.
  */
 export type Work = {
   id: string;
@@ -25,7 +24,9 @@ export const works = {
   web2: { id: "web2", label: "Web design", src: "/work/web-flexrotor.mp4", poster: "/work/web-flexrotor.jpg", aspect: 16 / 10, placeholder: false },
   // Natursense "Nagradna igra" giveaway reel: title, gift packs, the prize set
   campaign: { id: "campaign", label: "Campaigns", src: "/work/campaign-natursense.mp4", poster: "/work/campaign-natursense.jpg", aspect: 4 / 5, placeholder: false },
-  film: { id: "film", label: "Video production", src: "/work/film.mp4", poster: "/work/film.jpg", aspect: 16 / 9, placeholder: true },
+  // Video production: a stylised editor in 3D, push into the viewer, ten cuts of real work,
+  // the six-blade aperture resolves into the mark (tools/video-production)
+  film: { id: "film", label: "Video production", src: "/work/video-production.mp4", poster: "/work/video-production.jpg", aspect: 16 / 9, placeholder: false },
   // Flex-ROTOR shop reel: Lali at the desk, then the website walkthrough animation
   social: { id: "social", label: "Social content", src: "/work/social-flexrotor.mp4", poster: "/work/social-flexrotor.jpg", aspect: 9 / 16, placeholder: false },
   // Z CUTS: end of the mini-game boss fight, then the merch drop

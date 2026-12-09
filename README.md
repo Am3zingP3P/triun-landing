@@ -12,7 +12,10 @@ Set `NEXT_PUBLIC_SITE_URL=https://your-domain` before building so social preview
 
 ## Swapping in real portfolio work
 
-The floating cards currently use **placeholder** abstract loops (`public/work/*.mp4`).
+Every floating card plays real TRIUN MEDIA work (`public/work/*.mp4`): Natursense and
+Flex-ROTOR website captures (`tools/web-loops`), cuts from the Flex-ROTOR, Z CUTS and
+Natursense reels (`tools/reels`) and the Video production edit-timeline loop
+(`tools/video-production`).
 Open `content/portfolio.ts`:
 
 - `works` — one entry per piece: caption, video `src`, `poster` (first frame as JPG), aspect ratio.
