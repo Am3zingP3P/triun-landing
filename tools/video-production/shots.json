@@ -1,0 +1,20 @@
+{
+  "fps": 30,
+  "sources": {
+    "flex": "FlexRotor_Prodavnica_V6_2_4K_H265_master.mp4",
+    "zcuts": "ZCUTS_thumb_flight_v1_boombap_1080x1920.mp4",
+    "ns": "NS_Nagradna-igra_SR_IG_v05.mp4"
+  },
+  "shots": [
+    {"id": "S1",  "src": "flex",  "in": 3.45,  "frames": 80, "vf": "crop=2160:1215:0:845",  "note": "Lali in the shop, walking toward camera"},
+    {"id": "S2",  "src": "flex",  "in": 9.00,  "frames": 16, "vf": "crop=2160:1215:0:1459", "note": "ride-on mower"},
+    {"id": "S3",  "src": "flex",  "in": 10.20, "frames": 14, "vf": "crop=2160:1215:0:1344", "note": "mower close-up, red hood"},
+    {"id": "S4",  "src": "flex",  "in": 34.05, "frames": 12, "vf": "crop=2160:1215:0:960",  "note": "tilted VS UI cards"},
+    {"id": "S5",  "src": "zcuts", "in": 0.20,  "frames": 10, "vf": "crop=1080:608:0:230",   "note": "Z CUTS title"},
+    {"id": "S6",  "src": "zcuts", "in": 9.30,  "frames": 10, "vf": "transpose=2",           "note": "ship firing, enemies"},
+    {"id": "S7",  "src": "zcuts", "in": 12.30, "frames": 8,  "vf": "transpose=2",           "note": "WARNING, boss arrives"},
+    {"id": "S8",  "src": "ns",    "in": 6.20,  "frames": 8,  "vf": "crop=1080:608:0:422",   "note": "host in the kitchen"},
+    {"id": "S9",  "src": "ns",    "in": 13.55, "frames": 6,  "vf": "crop=1080:608:0:58",    "note": "seed packs pop in, green"},
+    {"id": "S10", "src": "ns",    "in": 11.70, "frames": 50, "vf": "crop=1080:608:0:768",   "note": "sprouter box with red ribbon (28 used + 22 trimmed by the razor)"}
+  ]
+}
