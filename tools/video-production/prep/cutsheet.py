@@ -4,7 +4,7 @@ import json, os, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 here = os.path.dirname(os.path.abspath(__file__))
-cfg = json.load(open(os.path.join(here, "shots.json")))
+cfg = json.load(open(os.path.join(here, "..", "config", "shots.json")))
 src_dir, out = sys.argv[1], sys.argv[2]
 fps, TW, TH = cfg["fps"], 384, 216
 try:

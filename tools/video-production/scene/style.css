@@ -1,0 +1,85 @@
+/* TRIUN video-production loop — the stylised editor and the montage layer.
+   Palette = the landing page's own: black, graphite, brushed silver. No glow, no gradient type. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../.cache/archivo-wdth.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+}
+
+:root {
+  --void: #000;
+  --slab: #0c0c0e;
+  --panel: #111113;
+  --head: #161618;
+  --vtrack: #0f0f11;
+  --atrack: #0d0d0f;
+  --rule: #26272a;
+  --clip: #2a2b2e;
+  --clipname: #1d1e20;
+  --title: #3a3c40;
+  --aclip: #18191b;
+  --ink: #eceef0;
+  --mist: #8e939a;
+  --metal: #d9dcdf;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; background: #000; }
+body { font-family: "Archivo", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+#stage {
+  position: relative; width: 1280px; height: 720px; overflow: hidden; background: #000;
+  perspective: 2600px; perspective-origin: 50% 50%;
+}
+
+/* ---------- editor (one 1280×720 slab in 3D) ---------- */
+#editor {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 720px;
+  transform-style: preserve-3d; transform-origin: 640px 232px;
+}
+.el { position: absolute; }
+.slab {
+  left: 0; top: 0; width: 1280px; height: 720px; border-radius: 14px; background-color: var(--slab);
+  background-image: linear-gradient(225deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(217, 220, 223, 0.30), inset 1px 0 0 rgba(217, 220, 223, 0.18);
+}
+.topbar { left: 0; top: 0; width: 1280px; height: 36px; background: var(--head); border-radius: 14px 14px 0 0;
+  border-bottom: 1px solid var(--rule); }
+.txt { white-space: nowrap; line-height: 1; }
+.panel { background: var(--panel); border-radius: 8px; }
+.thumb { object-fit: cover; border-radius: 3px; display: block; }
+.viewer { object-fit: cover; display: block; background: #000; }
+.outline { border: 1px solid rgba(217, 220, 223, 0.35); }
+.guide { border: 1px solid rgba(217, 220, 223, 0.30); }
+.bar { background: var(--head); }
+.tc { font-variant-numeric: tabular-nums; }
+.tc .d { display: inline-block; width: 0.62em; text-align: center; }
+.tc .c { display: inline-block; width: 0.32em; text-align: center; }
+.track { }
+.clip { border-radius: 3px; overflow: hidden; background: var(--clip); box-shadow: inset 0 1px 0 rgba(217, 220, 223, 0.55); }
+.clip .name { position: absolute; left: 0; top: 0; right: 0; height: 12px; background: var(--clipname);
+  font-size: 10px; font-weight: 500; color: rgba(236, 238, 240, 0.8); padding: 1px 5px; white-space: nowrap; overflow: hidden; }
+.clip .strip { position: absolute; left: 0; top: 12px; bottom: 0; right: 0; overflow: hidden; }
+.clip .strip img { position: absolute; top: 0; height: 54px; width: 96px; object-fit: cover; }
+.aclip { border-radius: 3px; overflow: hidden; background: var(--aclip); }
+.aclip svg { position: absolute; left: 0; top: 0; }
+.icon { color: rgba(217, 220, 223, 0.45); }
+.icon.on { color: rgba(217, 220, 223, 1); }
+
+/* ---------- montage layer (flat, full frame) ---------- */
+#montage { position: absolute; inset: 0; background: #000; overflow: hidden; display: none; }
+#shot { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover; transform-origin: 50% 50%; }
+#iris { position: absolute; left: 0; top: 0; }
+#title { position: absolute; inset: 0; }
+#mark { position: absolute; transform-origin: 0 0; }
+#sweep { position: absolute; overflow: hidden; mix-blend-mode: screen;
+  -webkit-mask-image: url("../.cache/logo.png"); mask-image: url("../.cache/logo.png");
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+#band { position: absolute; top: -40%; height: 180%; width: 64px;
+  background: linear-gradient(90deg, rgba(243, 210, 162, 0), rgba(243, 210, 162, 0.22) 50%, rgba(243, 210, 162, 0));
+  transform: skewX(-24deg); }
+#word { position: absolute; left: 0; width: 1280px; text-align: center; font-size: 52px; font-weight: 600;
+  font-stretch: 125%; color: var(--metal); line-height: 1; white-space: nowrap; }
+#word span { display: inline-block; }
