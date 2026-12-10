@@ -178,9 +178,6 @@ body {
   position: relative;
   display: inline-block;
 }
-.sliced.is-bright {
-  color: #eceef0;
-}
 .sliced-parts {
   position: absolute;
   inset: 0;
@@ -200,27 +197,23 @@ body {
   clip-path: inset(66.6% 0 0 0);
 }
 
-/* BUSINESS. — painted with the work */
+/* BUSINESS. — painted, one step warmer than the rest of the line */
 .paint {
   position: relative;
   display: inline-block;
   font-kerning: none;
-  /* heavier and a touch narrower than the light lines, so the footage has room to read */
-  font-weight: var(--paint-weight, 700);
-  font-stretch: var(--paint-stretch, 112%);
+  --paint: #d8d2ca;
 }
 .paint-ghost {
   color: transparent;
 }
 .paint-fill,
-.paint-line,
-.paint-knock {
+.paint-line {
   position: absolute;
   inset: 0;
 }
 .paint-fill {
-  isolation: isolate;
-  overflow: hidden;
+  color: var(--paint);
   -webkit-mask-image: url("/brand/brush-wipe.svg");
   mask-image: url("/brand/brush-wipe.svg");
   -webkit-mask-size: 260% 100%;
@@ -237,38 +230,16 @@ body {
     mask-position: 0% 0;
   }
 }
-.paint-media {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-video.paint-media {
-  opacity: 0;
-  transition: opacity 0.3s linear;
-}
-video.paint-media.is-playing {
-  opacity: 1;
-}
-.paint-drift {
-  object-position: 0% 50%;
-  animation: paint-drift 22s ease-in-out infinite alternate;
-}
-@keyframes paint-drift {
-  to {
-    object-position: 100% 50%;
-  }
-}
-/* a black plate with white letters, multiplied: the footage only shows inside the letters */
-.paint-knock {
-  color: #fff;
-  background: #000;
-  mix-blend-mode: multiply;
-}
+/* the outline only guides the brush, then dries away */
 .paint-line {
   color: transparent;
-  -webkit-text-stroke: 1px #d9dcdf;
+  -webkit-text-stroke: 1px var(--paint);
+  animation: paint-dry 0.5s linear 2.6s forwards;
+}
+@keyframes paint-dry {
+  to {
+    opacity: 0;
+  }
 }
 .paint-line > span {
   display: inline-block;
@@ -429,9 +400,6 @@ video.paint-media.is-playing {
     font-stretch: 110%;
     margin-top: clamp(16px, 3vh, 28px);
   }
-  .paint {
-    --paint-stretch: 98%;
-  }
   .lede {
     max-width: 30ch;
   }
@@ -501,9 +469,6 @@ video.paint-media.is-playing {
     font-size: clamp(24px, 8.6vh, 44px);
     font-stretch: 120%;
   }
-  .paint {
-    --paint-stretch: 108%;
-  }
   .lede {
     margin-top: 10px;
     max-width: 44ch;
@@ -538,8 +503,8 @@ video.paint-media.is-playing {
     -webkit-mask-image: none;
     mask-image: none;
   }
-  .paint-drift {
+  .paint-line {
     animation: none;
-    object-position: 30% 50%;
+    opacity: 0;
   }
 }

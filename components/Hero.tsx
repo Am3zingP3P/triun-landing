@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const IRIS = [0.7, 0, 0.2, 1] as const;
@@ -27,10 +26,10 @@ const INSTANT = { default: { duration: 0 }, opacity: { duration: 0.6, delay: 0.1
  * in from the left, the middle from the right, then they lock into one line.
  * Once settled the strips are swapped for the plain text so no seam remains.
  */
-function Sliced({ text, delay, still, bright }: { text: string; delay: number; still: boolean; bright?: boolean }) {
+function Sliced({ text, delay, still }: { text: string; delay: number; still: boolean }) {
   const end = delay + 0.1 + 0.8;
   return (
-    <span className={bright ? "sliced is-bright" : "sliced"}>
+    <span className="sliced">
       <motion.span
         className="sliced-whole"
         initial={{ opacity: 0 }}
@@ -66,60 +65,18 @@ function Sliced({ text, delay, still, bright }: { text: string; delay: number; s
 }
 
 const PAINT_OUTLINE_AT = 1.55;
-const STILL_SRC = "/work/word-paint-still.jpg";
-const VIDEO_SRC = "/work/word-paint.mp4";
-
 /**
- * The last word is painted with TRIUN's own work: a thin silver outline draws
- * in letter by letter, then a brush-edged wipe fills the letters with a loop
- * of real footage seen through them (a black plate with white letters,
- * multiplied over the footage). Phones and reduced motion get a slowly
- * drifting still instead of a fifth video.
+ * The last word is painted: a thin outline draws in letter by letter, then a
+ * brush-edged wipe fills it with a slightly warmer silver. The outline fades
+ * once the paint has dried, so the word keeps the same light weight as the
+ * rest of the headline.
  */
 function Paint({ word, still }: { word: string; still: boolean }) {
-  const [video, setVideo] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const ref = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    if (still) return;
-    const mq = window.matchMedia("(min-width: 640px) and (pointer: fine)");
-    const sync = () => setVideo(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, [still]);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!video || !v) return;
-    const onVis = () => (document.hidden ? v.pause() : v.play().catch(() => {}));
-    v.play().catch(() => {});
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, [video]);
-
   const letters = Array.from(word);
   return (
     <span className="paint">
       <span className="paint-ghost">{word}</span>
-      <span className="paint-fill">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="paint-media paint-drift" src={STILL_SRC} alt="" width={1920} height={160} />
-        {video && (
-          <video
-            ref={ref}
-            className={playing ? "paint-media is-playing" : "paint-media"}
-            src={VIDEO_SRC}
-            muted
-            loop
-            playsInline
-            preload="auto"
-            onPlaying={() => setPlaying(true)}
-          />
-        )}
-        <span className="paint-knock">{word}</span>
-      </span>
+      <span className="paint-fill">{word}</span>
       <span className="paint-line">
         {letters.map((ch, i) => (
           <motion.span
@@ -188,7 +145,7 @@ export default function Hero({ still }: { still: boolean }) {
         ))}
         <span className="line" aria-hidden="true">
           <span className="line-inner">
-            <Sliced text="small" delay={1.4} still={still} bright />{" "}
+            <Sliced text="small" delay={1.4} still={still} />{" "}
             <Paint word="business." still={still} />
           </span>
         </span>
