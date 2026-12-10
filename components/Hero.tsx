@@ -52,8 +52,8 @@ export default function Hero({ still }: { still: boolean }) {
         TRIUN MEDIA
       </motion.p>
 
-      <h1 className="headline" aria-label="Something new is coming.">
-        {["Something", "new is", "coming."].map((line, i) => (
+      <h1 className="headline" aria-label="The agency behind your favorite small business.">
+        {["The agency", "behind your", "favorite", "small business."].map((line, i) => (
           <span className="line" key={line} aria-hidden="true">
             <motion.span
               initial={{ y: "108%", opacity: 0 }}

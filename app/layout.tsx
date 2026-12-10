@@ -6,11 +6,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
-  title: "TRIUN MEDIA — Something new is coming",
+  title: "TRIUN MEDIA — The agency behind your favorite small business",
   description:
     "TRIUN MEDIA is preparing its next chapter. Follow @triun.media on Instagram to see it first.",
   openGraph: {
-    title: "TRIUN MEDIA — Something new is coming",
+    title: "TRIUN MEDIA — The agency behind your favorite small business",
     description: "TRIUN MEDIA is preparing its next chapter.",
     images: ["/brand/triun-mark.png"],
   },
