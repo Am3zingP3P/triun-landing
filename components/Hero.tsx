@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const IRIS = [0.7, 0, 0.2, 1] as const;
@@ -14,6 +15,133 @@ function InstagramGlyph() {
       <circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" strokeWidth="1.8" />
       <circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" />
     </svg>
+  );
+}
+
+const LINES = ["The agency", "behind your", "favorite"];
+const SLICE = [0.7, 0, 0.2, 1] as const;
+const INSTANT = { default: { duration: 0 }, opacity: { duration: 0.6, delay: 0.1 } };
+
+/**
+ * A line assembled from three horizontal strips of film: top and bottom slide
+ * in from the left, the middle from the right, then they lock into one line.
+ * Once settled the strips are swapped for the plain text so no seam remains.
+ */
+function Sliced({ text, delay, still, bright }: { text: string; delay: number; still: boolean; bright?: boolean }) {
+  const end = delay + 0.1 + 0.8;
+  return (
+    <span className={bright ? "sliced is-bright" : "sliced"}>
+      <motion.span
+        className="sliced-whole"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={still ? INSTANT : { duration: 0, delay: end }}
+      >
+        {text}
+      </motion.span>
+      <motion.span
+        className="sliced-parts"
+        initial={{ opacity: 1 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 0, delay: still ? 0 : end }}
+      >
+        {[0, 1, 2].map((k) => (
+          <motion.span
+            key={k}
+            className={`slice slice-${k}`}
+            initial={{ x: k === 1 ? "0.2em" : "-0.2em", opacity: 0 }}
+            animate={{ x: "0em", opacity: 1 }}
+            transition={
+              still
+                ? INSTANT
+                : { duration: 0.8, delay: delay + k * 0.05, ease: SLICE, opacity: { duration: 0.18, delay: delay + k * 0.05 } }
+            }
+          >
+            {text}
+          </motion.span>
+        ))}
+      </motion.span>
+    </span>
+  );
+}
+
+const PAINT_OUTLINE_AT = 1.55;
+const STILL_SRC = "/work/word-paint-still.jpg";
+const VIDEO_SRC = "/work/word-paint.mp4";
+
+/**
+ * The last word is painted with TRIUN's own work: a thin silver outline draws
+ * in letter by letter, then a brush-edged wipe fills the letters with a loop
+ * of real footage seen through them (a black plate with white letters,
+ * multiplied over the footage). Phones and reduced motion get a slowly
+ * drifting still instead of a fifth video.
+ */
+function Paint({ word, still }: { word: string; still: boolean }) {
+  const [video, setVideo] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (still) return;
+    const mq = window.matchMedia("(min-width: 640px) and (pointer: fine)");
+    const sync = () => setVideo(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [still]);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!video || !v) return;
+    const onVis = () => (document.hidden ? v.pause() : v.play().catch(() => {}));
+    v.play().catch(() => {});
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [video]);
+
+  const letters = Array.from(word);
+  return (
+    <span className="paint">
+      <span className="paint-ghost">{word}</span>
+      <span className="paint-fill">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="paint-media paint-drift" src={STILL_SRC} alt="" width={1920} height={160} />
+        {video && (
+          <video
+            ref={ref}
+            className={playing ? "paint-media is-playing" : "paint-media"}
+            src={VIDEO_SRC}
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onPlaying={() => setPlaying(true)}
+          />
+        )}
+        <span className="paint-knock">{word}</span>
+      </span>
+      <span className="paint-line">
+        {letters.map((ch, i) => (
+          <motion.span
+            key={i}
+            initial={{ clipPath: "inset(-10% 100% -10% 0%)", opacity: 0 }}
+            animate={{ clipPath: "inset(-10% 0% -10% 0%)", opacity: 1 }}
+            transition={
+              still
+                ? INSTANT
+                : {
+                    duration: 0.3,
+                    delay: PAINT_OUTLINE_AT + i * 0.035,
+                    ease: SLICE,
+                    opacity: { duration: 0.1, delay: PAINT_OUTLINE_AT + i * 0.035 },
+                  }
+            }
+          >
+            {ch}
+          </motion.span>
+        ))}
+      </span>
+    </span>
   );
 }
 
@@ -53,29 +181,20 @@ export default function Hero({ still }: { still: boolean }) {
       </motion.p>
 
       <h1 className="headline" aria-label="The agency behind your favorite small business.">
-        {["The agency", "behind your", "favorite", "small business."].map((line, i) => (
-          <span className="line" key={line} aria-hidden="true">
-            <motion.span
-              initial={{ y: "108%", opacity: 0 }}
-              animate={{ y: "0%", opacity: 1 }}
-              transition={
-                still
-                  ? instant
-                  : {
-                      duration: 1.25,
-                      delay: 0.95 + i * 0.13,
-                      ease: EASE,
-                      opacity: { duration: 0.2, delay: 0.95 + i * 0.13 },
-                    }
-              }
-            >
-              {line}
-            </motion.span>
+        {LINES.map((text, i) => (
+          <span className="line" key={text} aria-hidden="true">
+            <Sliced text={text} delay={0.95 + i * 0.15} still={still} />
           </span>
         ))}
+        <span className="line" aria-hidden="true">
+          <span className="line-inner">
+            <Sliced text="small" delay={1.4} still={still} bright />{" "}
+            <Paint word="business." still={still} />
+          </span>
+        </span>
       </h1>
 
-      <motion.p className="lede" {...rise(1.45)}>
+      <motion.p className="lede" {...rise(2.0)}>
         TRIUN MEDIA is preparing its next chapter. Watch it take shape on Instagram.
       </motion.p>
 
@@ -85,7 +204,7 @@ export default function Hero({ still }: { still: boolean }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="TRIUN MEDIA on Instagram, @triun.media (opens in a new tab)"
-        {...rise(1.65)}
+        {...rise(2.2)}
       >
         <InstagramGlyph />
         <span className="ig-roll" aria-hidden="true">
