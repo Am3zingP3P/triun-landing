@@ -4,7 +4,9 @@ import { MotionConfig, useMotionValue, useReducedMotion, useSpring } from "frame
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { slots } from "@/content/portfolio";
 import { arm } from "@/lib/playback";
-import FloatingCard, { CARDS_START } from "./FloatingCard";
+import FloatingCard from "./FloatingCard";
+
+const VIDEOS_AFTER_GO = 2.2; // s — as the last headline line lands (keeps LCP under 2.5 s)
 import Hero from "./Hero";
 
 export default function Stage() {
@@ -19,11 +21,27 @@ export default function Stage() {
     return () => mq.removeEventListener("change", set);
   }, []);
 
-  // Videos start once the cards have landed. Reduced motion: posters only.
+  // One go signal for the whole entrance: once hydrated and the font is
+  // ready (capped at 800 ms so a slow font never holds the page), the CSS
+  // hero and the framer-motion cards start together.
+  const [go, setGo] = useState(false);
   useEffect(() => {
-    if (still) return;
-    arm((CARDS_START + 0.9) * 1000);
-  }, [still]);
+    let done = false;
+    const start = () => {
+      if (done) return;
+      done = true;
+      requestAnimationFrame(() => setGo(true));
+    };
+    document.fonts?.ready.then(start, start);
+    const t = window.setTimeout(start, 800);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  // Videos start after the hero has come to rest. Reduced motion: posters only.
+  useEffect(() => {
+    if (!go || still) return;
+    arm(VIDEOS_AFTER_GO * 1000);
+  }, [go, still]);
 
   // The page's single parallax: pointer position → one soft spring.
   const rawX = useMotionValue(0);
@@ -69,10 +87,10 @@ export default function Stage() {
     <main className="stage" onPointerMove={onMove} onPointerLeave={onLeave}>
       <section className="wall" aria-label="Work in motion">
         {slots.map((slot, i) => (
-          <FloatingCard key={i} slot={slot} order={order[i]} enter={enter[i]} px={px} py={py} still={still} />
+          <FloatingCard key={i} slot={slot} order={order[i]} enter={enter[i]} px={px} py={py} still={still} go={go} />
         ))}
       </section>
-      <Hero still={still} />
+      <Hero go={go} />
     </main>
     </MotionConfig>
   );

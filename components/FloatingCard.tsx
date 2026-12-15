@@ -17,9 +17,10 @@ type Props = {
   px: MotionValue<number>;
   py: MotionValue<number>;
   still: boolean;
+  go: boolean;
 };
 
-export default function FloatingCard({ slot, order, enter, px, py, still }: Props) {
+export default function FloatingCard({ slot, order, enter, px, py, still, go }: Props) {
   const work = works[slot.work];
 
   // Pointer parallax (desktop only — px/py stay 0 elsewhere).
@@ -48,7 +49,7 @@ export default function FloatingCard({ slot, order, enter, px, py, still }: Prop
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.78, y: 36 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
+        animate={go ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.78, y: 36 }}
         transition={
           still
             ? { default: { duration: 0 }, opacity: { duration: 0.6, delay: 0.2 } }
