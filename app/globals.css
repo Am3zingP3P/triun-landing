@@ -246,11 +246,8 @@ body {
     color: #b9bdc2;
   }
 }
-.lede {
-  animation: lift-10 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.85s backwards;
-}
 .ig {
-  animation: lift-10 0.8s cubic-bezier(0.16, 1, 0.3, 1) 2s backwards;
+  animation: lift-10 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.85s backwards;
 }
 @keyframes lift-10 {
   from {
@@ -259,19 +256,11 @@ body {
   }
 }
 
-.lede {
-  margin-top: clamp(16px, 2.8vh, 26px);
-  max-width: 34ch;
-  font-size: clamp(15px, 1.05vw, 17px);
-  line-height: 1.6;
-  color: var(--mist);
-  text-wrap: balance;
-}
 
 /* Instagram: a solid silver pill — the logo's metal, opaque, no glow.
    Hover / focus rolls the label to say what the click does. */
 .ig {
-  margin-top: clamp(22px, 4vh, 36px);
+  margin-top: clamp(24px, 3.6vh, 36px);
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -373,6 +362,9 @@ body {
   Checked with tools/qa-phone-gap.py on 360–430 px wide phones (all >= 44 px).
 */
 @media (max-width: 639px) {
+  .ig {
+    margin-top: clamp(20px, 2.8vh, 26px);
+  }
   :root {
     --m-scale: 0.88;
     --band-push: 0px;
@@ -414,9 +406,6 @@ body {
     font-stretch: 110%;
     margin-top: clamp(16px, 3vh, 28px);
   }
-  .lede {
-    max-width: 30ch;
-  }
 }
 
 /* ---------- mid-height phones (< 800 px tall): bands pushed further out ---------- */
@@ -443,12 +432,8 @@ body {
     margin-top: 14px;
     font-size: clamp(26px, calc((100vw - 40px) / 9.6), 44px);
   }
-  .lede {
-    margin-top: 12px;
-    font-size: 14px;
-  }
   .ig {
-    margin-top: 14px;
+    margin-top: 18px;
   }
 }
 
@@ -482,11 +467,6 @@ body {
     margin-top: 12px;
     font-size: clamp(24px, 8.6vh, 44px);
     font-stretch: 120%;
-  }
-  .lede {
-    margin-top: 10px;
-    max-width: 44ch;
-    font-size: 14px;
   }
   .ig {
     margin-top: 14px;
