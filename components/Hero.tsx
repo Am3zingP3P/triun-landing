@@ -52,10 +52,6 @@ export default function Hero({ go }: { go: boolean }) {
         </span>
       </h1>
 
-      <p className="lede" data-anim>
-        TRIUN MEDIA is preparing its next chapter. Watch it take shape on Instagram.
-      </p>
-
       <a
         className="ig"
         data-anim
